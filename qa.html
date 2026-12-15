@@ -116,6 +116,9 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
       transition: 0.2s;
     }
 
@@ -127,6 +130,26 @@
       background-color: #0284c7;
       color: #ffffff;
       border-color: var(--cyan);
+    }
+
+    .back-prompter-btn {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      border-radius: 999px;
+      padding: 0.36rem 0.88rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: 0.2s;
+    }
+
+    .back-prompter-btn:hover {
+      background-color: rgba(16, 185, 129, 0.3);
+      color: #ffffff;
     }
 
     /* 搜尋與篩選區 */
@@ -417,7 +440,7 @@
       <button id="toggleAllBtn" class="tool-btn primary" type="button">全部展開</button>
       <button id="fontDownBtn" class="tool-btn" type="button">A-</button>
       <button id="fontUpBtn" class="tool-btn" type="button">A+</button>
-      <a href="index.html" class="tool-btn" title="返回簡報主頁">← 返回簡報</a>
+      <a href="index.html" class="back-prompter-btn" title="返回五分鐘簡報講稿提詞器 (index.html)">← 返回提詞器</a>
     </div>
   </header>
 
