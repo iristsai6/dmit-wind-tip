@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark" style="color-scheme: dark;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>評審問答模擬與答辯參考 Q&A｜台中港離岸風電發電效率評估</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #050b18;
+      --card-bg: #0e1c38;
+      --card-border: rgba(56, 189, 248, 0.25);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --emerald: #34d399;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --qa-font-size: 1rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-main) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.72;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 86% 82%, rgba(245, 158, 11, 0.08), transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 頂部控制列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(5, 11, 24, 0.96);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #04101f;
+      font-weight: 900;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background-color: #132549;
+      color: var(--cyan);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.36rem 0.82rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .tool-btn:hover {
+      background-color: #1b3464;
+    }
+
+    .tool-btn.primary {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    /* 搜尋與篩選區 */
+    .filter-container {
+      position: relative;
+      z-index: 10;
+      max-width: 980px;
+      margin: 1.1rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: #0e1c38;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 0.72rem 1rem 0.72rem 2.55rem;
+      color: #ffffff;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cyan);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-bottom: 0.3rem;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      background-color: #0e1c38;
+      color: var(--text-sub);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.36rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background-color: #0284c7;
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .stats-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0 0.2rem;
+    }
+
+    .stats-strip strong {
+      color: var(--cyan);
+    }
+
+    /* 主內容區 */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 980px;
+      margin: 0.9rem auto 0;
+      padding: 0 1rem calc(4.5rem + env(safe-area-inset-bottom));
+    }
+
+    section.fb-section {
+      margin-bottom: 1.8rem;
+    }
+
+    .fb-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .fb-badge {
+      background-color: var(--cyan-bg);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 8px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .fb-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    /* Q&A 手風琴卡片 */
+    details.qa-card {
+      background: linear-gradient(160deg, #0e1c38 0%, #091326 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 15px;
+      margin-bottom: 0.8rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s;
+      overflow: hidden;
+    }
+
+    details.qa-card[open] {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    summary.qa-question {
+      list-style: none;
+      cursor: pointer;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.9rem;
+      font-size: calc(var(--qa-font-size) * 1.02);
+      font-weight: 700;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    summary.qa-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .q-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    .q-num {
+      background-color: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--amber-border);
+      color: #fbbf24;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.15rem 0.52rem;
+      border-radius: 6px;
+      margin-top: 0.18rem;
+      flex-shrink: 0;
+    }
+
+    .q-arrow {
+      color: var(--cyan);
+      font-size: 0.88rem;
+      margin-top: 0.2rem;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    details.qa-card[open] .q-arrow {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      padding: 0.95rem 1.25rem 1.2rem;
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+      background-color: rgba(6, 14, 30, 0.65);
+      font-size: var(--qa-font-size);
+      color: #e2e8f0;
+    }
+
+    .ans-label {
+      display: inline-block;
+      background-color: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--emerald);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.14rem 0.58rem;
+      border-radius: 6px;
+      margin-bottom: 0.55rem;
+    }
+
+    .qa-answer p {
+      border-left: 3px solid var(--cyan);
+      padding-left: 0.9rem;
+      color: #f1f5f9;
+    }
+
+    .qa-answer strong {
+      color: #7dd3fc;
+    }
+
+    .hl-amber {
+      color: #fbbf24 !important;
+      font-weight: 700;
+    }
+
+    .hl-emerald {
+      color: #34d399 !important;
+      font-weight: 700;
+    }
+
+    code {
+      background-color: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      background-color: #0e1c38;
+      border: 1px dashed var(--card-border);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      header, .filter-container { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      details.qa-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      summary.qa-question, .qa-answer, .qa-answer p, .fb-title {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部控制列 -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-icon">Q&A</div>
+      <div>
+        <span class="brand-title">評審問答模擬與答辯參考手冊</span>
+        <span class="brand-sub">台中港離岸風電發電效率評估｜115 學年實務專題</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="toggleAllBtn" class="tool-btn primary" type="button">全部展開</button>
+      <button id="fontDownBtn" class="tool-btn" type="button">A-</button>
+      <button id="fontUpBtn" class="tool-btn" type="button">A+</button>
+      <a href="index.html" class="tool-btn" title="返回簡報主頁">← 返回簡報</a>
+    </div>
+  </header>
+
+  <!-- 搜尋與區塊篩選 -->
+  <div class="filter-container">
+    <div class="search-box-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" class="search-input" type="search" placeholder="快速搜尋評委關鍵字（例如：切出風速、25 m/s、容量因數、90m、尾流、Cp、聖嬰...）" />
+    </div>
+    <div class="filter-pills" id="filterPills">
+      <button class="pill-btn active" data-filter="all" type="button">全部區塊 (30題)</button>
+      <button class="pill-btn" data-filter="fb-01" type="button">FB 01｜研究動機與場域</button>
+      <button class="pill-btn" data-filter="fb-02" type="button">FB 02｜功率模型與模擬器</button>
+      <button class="pill-btn" data-filter="fb-03" type="button">FB 03｜風況與月發電量</button>
+      <button class="pill-btn" data-filter="fb-04" type="button">FB 04｜Cp 敏感度分析</button>
+      <button class="pill-btn" data-filter="fb-05" type="button">FB 05｜3m vs 90m 比較</button>
+      <button class="pill-btn" data-filter="fb-06" type="button">FB 06｜結論與應用價值</button>
+    </div>
+    <div class="stats-strip">
+      <span>目前顯示：<strong id="visibleCount">30</strong> / 30 題</span>
+      <span>💡 提示：點擊題目可展開擬答，或按「全部展開」總覽</span>
+    </div>
+  </div>
+
+  <main id="qaContainer">
+
+    <!-- Focus Block 01 -->
+    <section class="fb-section" data-block="fb-01">
+      <div class="fb-header">
+        <span class="fb-badge">Focus Block 01</span>
+        <h2 class="fb-title">研究動機與臺中港觀測場域</h2>
+      </div>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q1</span><span>2024 至 2025 年僅兩年資料，是否足以代表臺中港長期的氣候與風場特徵？若遇到聖嬰或反聖嬰年，風速是否會有明顯偏差？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「謝謝評審老師的提問。我們確實有注意到聖嬰或反聖嬰等大尺度氣候震盪會影響東北季風的強弱。不過，2024 至 2025 年恰好完整涵蓋了兩輪完整的四季循環，能清楚呈現臺中港『冬強夏弱』的典型季風分布結構。本專題的主要目的是利用最新公開實測數據建立『單機評估基準模型』；未來若能納入 5 至 10 年以上的長期觀測資料進行年際變異（Interannual Variability）修正，就能進一步量化聖嬰現象對發電量的影響幅度。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q2</span><span>臺中港浮標觀測站（<code>120°24'34"E, 24°14'14"N</code>）與實際規劃或建置的離岸風場仍有距離，近岸浮標資料如何代表外海離岸風機的風況？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「老師指出的空間代表性非常關鍵。浮標站位於臺中港外海約 3 公尺高處，屬於全海面開闊環境，沒有陸地建築物遮蔽，因此其季風趨勢與風向分布與鄰近外海風場具有高度一致性。當然，越往外海遠離海岸線，海面粗糙度更低、風速通常會再略高一些，因此我們在結論中也特別說明，用近岸浮標所計算出的發電量，在空間與高度上都屬於相對保守的保底參考值。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q3</span><span>報告提到夏季偶受颱風影響出現短時波動，你們在計算全年發電量時，是否有設定「切出風速（Cut-out speed，通常約 25 m/s）」來排除颱風停機保護時段，還是直接計入？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「在我們現階段的簡化模型中，設定了『低於 5 m/s 停止發電』的下限，以及『單機最高 8 MW』的功率上限，尚未額外設定 25 m/s 以上的切出停機條件。不過我們檢視過 2024 至 2025 年的逐時風速分布，臺中港浮標 3 公尺高度達到 25 m/s 以上的極端暴風時數佔全年比例極低（僅颱風登陸前後數小時），且功率已受 8 MW 額定上限限制，因此對全年總發電量的誤差影響非常微小；我們也已將『納入切出風速與極端天氣停機條件』列為未來研究方向之一。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q4</span><span>浮標在海上長期觀測難免遇到設備維修或訊號中斷，2024–2025 年逐時資料的完整率是多少？遇到缺漏值（Missing Data）時是如何處理的？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「我們取得的是交通部中央氣象署與港務局公開的臺中港浮標逐時海氣象觀測資料。在資料前處理階段，我們先剔除無效值與異常標記（如 -999 等缺測代碼），並以有效觀測時段計算各月的平均逐日發電量，再依各月實際天數（28 至 31 天）還原為該月總發電量。這樣做的好處是，即使個別月份有零星幾小時因設備維護缺測，也不會因為直接加總漏算而低估該月的發電潛力。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q5</span><span>除了風速之外，風向變化或海浪條件是否對風機偏航對風或發電效率造成影響？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「是的，海氣象參數之間其實有密切關聯。例如在冬季東北季風盛行時，風向高度集中於北北東至東北方，風機不需要頻繁進行偏航（Yaw）轉向，發電效率最穩定；但到了夏季或季節交替時，風向較為凌亂，頻繁偏航確實會造成額外能量損耗。本專題先聚焦於最直接決定功率三次方的『風速』進行核心量化，未來可以進一步結合風向玫瑰圖與波高資料，評估海事維運的可及性（Accessibility）。」</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Focus Block 02 -->
+    <section class="fb-section" data-block="fb-02">
+      <div class="fb-header">
+        <span class="fb-badge">Focus Block 02</span>
+        <h2 class="fb-title">風力發電功率模型與互動模擬器</h2>
+      </div>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q1</span><span>市面上常見的 8 MW 商用離岸風機切入風速多為 3～3.5 m/s，為什麼本研究設定「低於 5 m/s 停止發電」？這是否會低估夏季發電量？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「這是非常好的實務問題！商用風機雖然在 3 m/s 就會開始轉動併網，但在 3 到 5 m/s 之間，因為風速三次方的關係，實際輸出功率其實非常微弱（僅約 0.14 到 0.63 MW，不到額定容量的 8%），扣除風機自身控制系統與變壓器損耗後，淨發電效益很低。我們設定 5 m/s 作為有效發電門檻，是為了過濾無效微風時段、採取更嚴謹保守的工程估算標準；從簡報第 7 頁也可以看到，未排除 5 m/s 時全年為 <strong>26,066 MWh</strong>，排除後為 <strong>25,637 MWh</strong>，差異僅約 1.6%，不會改變整體趨勢判斷。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q2</span><span>實際風機在達到額定風速前，葉片會透過變槳控制（Pitch Control）使功率曲線趨於平緩，你們直接用固定 C<sub>p</sub> = 0.4 搭配 V³ 公式直到觸及 8 MW 上限，這與原廠實際功率曲線（Power Curve）的誤差有多大？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「在公開學術研究中，各家風機原廠（如 Vestas 或 Siemens Gamesa）的精確功率曲線屬於商業機密，因此我們採用空氣動力學標準理論公式 <code>P = Cp × ½ ρ A V³</code> 搭配 8 MW 截斷上限（Piecewise Model）作為物理近似模型。在風速 5 到 11.7 m/s 的主要發電區間，固定 C<sub>p</sub> = 0.40 與實際風機的變速變槳追蹤曲線相當接近；唯獨在接近額定風速（約 11.5～13 m/s）的轉折區間，實際曲線會較平滑，理論模型則會略微早一點觸及 8 MW 上限。這也是我們在未來展望中建議導入實際商用機型功率曲線的原因。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q3</span><span>臺灣冬季與夏季海面氣溫與氣壓差異大，空氣密度 ρ 其實會隨季節變動，固定採用 <code>1.225 kg/m³</code> 對冬夏發電量估算的影響為何？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「根據理想氣體狀態方程，夏季海面氣溫約 30°C 時空氣密度約為 1.16 kg/m³，冬季 15°C 時約為 1.225 kg/m³，兩者差異約在 5% 以內。由於功率公式中功率與空氣密度 ρ 僅呈『一次方線性正比』，遠小於風速的『三次方』影響，且 <code>1.225 kg/m³</code> 是國際電工委員會（IEC）標準大氣條件下的通用基準值，因此固定採用該數值在專題層級的評估上具備足夠的準確度與可比性。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q4</span><span>為什麼選擇「8 MW、葉輪半徑 81 公尺（直徑 162 公尺）」作為代表性機型？這與目前臺灣海峽實際安裝的主流機型是否相符？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「我們選用 8 MW 與葉輪直徑 162～164 公尺（半徑 81 公尺），主要是對標臺灣離岸風電第二階段潛力場址（如彰化及台中外海已商轉的主流機型，例如 Vestas V164-8.0MW 與 Siemens Gamesa SG 8.0-167 DD）。這個規格既符合臺灣海峽目前的真實商轉規模，也能讓評估結果直接與國內現有風場數據進行對照。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q5</span><span>在互動模擬器中拖動滑桿時，若風速超過 25 m/s（暴風停機），目前模型似乎仍顯示「已達 8 MW 額定上限」而非停機保護，這在工程實務上是否需要補充說明？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「感謝老師的細心觀察！目前簡報網頁上的模擬器將風速滑桿上限設在 20 m/s，主要是為了聚焦展示 0 到 20 m/s 之間『低於 5 m/s 停機 → 三次方爬升 → 達 8 MW 額定上限』這三個核心運轉區間。若延伸至 25 m/s 以上，確實會進入風機的暴風切出（Cut-out）保護區間而歸零，我們在口頭簡報與未來模型優化時會特別補充說明這項工程邊界。」</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Focus Block 03 -->
+    <section class="fb-section" data-block="fb-03">
+      <div class="fb-header">
+        <span class="fb-badge">Focus Block 03</span>
+        <h2 class="fb-title">臺中港風況與 8 MW 單機月發電量</h2>
+      </div>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q1</span><span>全年預估發電 <code>25,637.484 MWh</code>，容量因數約為 <strong>36.6%</strong>，這與臺灣離岸風場實際公開的容量因數（通常約 40%～45%）相比略低，主要原因為何？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「老師算得非常精準，36.6% 與商轉風場 40%～45% 之間的差距，核心原因正是『觀測高度』！我們的正式成果嚴格採用浮標『海面 3 公尺』的實測風速，而實際商用風機的輪轂高度在 90 至 110 公尺以上，高空風速因海面摩擦力減小而明顯更強。因此 36.6% 是一個基於低空實測的保守下限；若考量高空風切效應，容量因數就會落入 40% 以上的合理商轉區間。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q2</span><span>11 月發電（<code>6,073.70 MWh</code>）是 9 月（<code>121.00 MWh</code>）的 <strong>50 倍</strong>，而臺灣用電尖峰恰巧在夏季，你們的數據反映出臺中港風電在夏季供電上有什麼結構性挑戰？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「這正是我們專題最重要的發現之一！數據直接揭示了臺灣離岸風電『冬豐夏枯』的季節性不匹配問題——在 7 至 9 月用電最吃緊的夏季，單機月發電量僅剩 121 至 631 MWh。這代表離岸風電在夏季無法單獨作為基載電力，必須與『太陽光電』（夏季日照強、發電高峰）形成互補，並搭配燃氣機組或大型儲能系統進行跨時段電力調度。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q3</span><span>報告以全台家戶年均用電 4,152 度換算可支應 <code>6,175 戶</code>，但風力發電具有間歇性且集中於冬季，實際上是否能直接等同於「穩定供電給 6,175 戶」？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「老師說得沒錯，『支應 6,175 戶家庭年用電』是一種累積總電量的等效換算概念，用來讓大眾與決策者直觀理解 2,564 萬度電的能源規模，並不是指這 6,175 戶在每一分每一秒都只靠這支風機獨立供電。在實際電網運作中，風機發出的電會併入台電大電網統一調度，冬季多發的電量可以減少火力發電的燃煤與燃氣消耗。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q4</span><span>計算各月總發電量時，你們是先將「逐時風速」代入 V³ 再加總，還是用「月平均風速」直接代入 V³？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「我們在正式成果（第 5 頁與成果書第四章）是<strong>先將每一筆『逐時風速』判斷是否 ≥ 5 m/s、代入 V³ 算出該小時功率（並以 8 MW 為上限）後，再進行加總平均</strong>！因為風速與功率呈三次方非線性關係，如果先算月平均風速再取三次方，會把高風速陣風的能量大幅抹平。這也是為什麼我們嚴格區分逐時計算的正式成果，與第五章月均風速推估情境的原因。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q5</span><span>10 月至隔年 2 月高佔比的風險：全年超過八成發電量集中在這五個月，若風機排程歲修或海象惡劣導致無法出海維修，對全年發電收益的衝擊有多大？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「衝擊非常巨大！因為單單 11 月和 12 月兩個月就佔了全年發電量的 42% 以上，一旦在東北季風期間發生長期故障，不僅發電損失慘重，而且冬季海浪高達 3 公尺以上，維運船（CTV）根本無法出海搶修。因此，我們的數據也印證了離岸風電維運策略必須將『年度預防性歲修』全部排在 6 至 9 月的夏季低風速窗口期，才能將停機損失降到最低。」</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Focus Block 04 -->
+    <section class="fb-section" data-block="fb-04">
+      <div class="fb-header">
+        <span class="fb-badge">Focus Block 04</span>
+        <h2 class="fb-title">功率係數 C<sub>p</sub> 敏感度分析</h2>
+      </div>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q1</span><span>在 C<sub>p</sub> = 0.30 到 0.50 的關係圖中，發電量從 <code>1,923 萬度</code> 幾乎呈完美直線上升到 <code>3,205 萬度</code>，但簡報備註提到「觸及 8 MW 上限時會受限」，為什麼圖表看起來幾乎沒有出現飽和彎曲的現象？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「這是因為在浮標 3 公尺高度下，臺中港全年的逐時風速大多落在 5 至 12 m/s 之間，真正超過 12 m/s 並觸及 8 MW 上限的極高風速時數佔全年比例並不高。在未觸及 8 MW 上限的區間內，功率公式 <code>P = Cp × ½ ρ A V³</code> 對 C<sub>p</sub> 而言完全是線性正比關係，因此整體年發電量呈現高度近似直線的成長趨勢（每提升 0.02 約增加 128 萬度）。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q2</span><span>貝茲極限（Betz Limit）約為 C<sub>p</sub> ≈ 0.593，現代大型離岸風機最大 C<sub>p</sub> 約在 0.45～0.48 之間，將敏感度測試上限設到 <code>0.50</code> 是否過於理想化？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「是的，C<sub>p</sub> = 0.50 確實屬於非常理想的理論上界值，而 C<sub>p</sub> = 0.30 則偏向早期舊型機組或計入大量系統損耗的保守下界。我們在敏感度分析中故意將測試區間拉寬到 <code>0.30 ～ 0.50</code> 的完整理論包絡線，目的正是為了對照出中間值 <code>0.40</code> 的穩健性——它既不偏向過於樂觀的 0.50，也不會像 0.30 過度低估現代 8 MW 大型風機的氣動設計水準。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q3</span><span>基準值 C<sub>p</sub> = 0.40 除了「取中間值」之外，是否有國際能源署（IEA）或離岸風電廠商針對 8 MW 級風機在整年平均運轉下的等效 C<sub>p</sub> 實證文獻支持？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「在風力發電工程教科書與國際能源署（IEA）標準參考風機模型中，現代三葉片水平軸離岸風機在最佳葉尖速比（Tip Speed Ratio）下的峰值 C<sub>p</sub> 約為 0.44～0.48，但考慮到風機在整年變風速運轉過程中並非時時刻刻都處於最佳葉尖速比，加上機械傳動與發電機轉換效率損耗後，工程界在進行初步發電量估算時，最常採用的等效綜合功率係數正是 <strong>0.38 至 0.42</strong>，因此採用 <code>0.40</code> 非常符合國際工程慣例。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q4</span><span>葉片老化與海鹽附著影響：臺中港海域鹽分高且冬季風沙大，葉片表面粗糙度增加會導致氣動效率下降，若 C<sub>p</sub> 因此從 0.40 降至 0.35，對單機年發電效益會造成多少損失？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「根據我們的敏感度線性模型，當 C<sub>p</sub> 從 0.40 下降 0.05 至 0.35（降幅 12.5%）時，單機全年發電量會從 <code>2,564 萬度</code> 降至約 <code>2,243 萬度</code>，每年減少約 <strong class="hl-amber">321 萬度電</strong>（相當於少了約 773 戶家庭的年用電量）。這也說明了定期進行葉片前緣防護（LEP）與表面清潔維護，對維持長期發電收益有多重要。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q5</span><span>實際風機的 C<sub>p</sub> 並非定值，而是隨風速變化的函數，未來若要將固定 C<sub>p</sub> 改為動態 C<sub>p</sub>，需要哪些額外參數？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「若要建立動態 C<sub>p</sub>(λ, β) 模型，除了風速之外，還需要取得風機轉子的『轉速（RPM）』來計算葉尖速比 λ，以及各風速區間下的『葉片變槳角度 β（Pitch Angle）』，並對照該機型的氣動性能曲面圖（C<sub>p</sub>-λ 曲線），就能在不同風速區間代入更精準的動態轉換效率。」</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Focus Block 05 -->
+    <section class="fb-section" data-block="fb-05">
+      <div class="fb-header">
+        <span class="fb-badge">Focus Block 05</span>
+        <h2 class="fb-title">3m 浮標 vs 90m 輪轂高度比較與研究限制</h2>
+      </div>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q1</span><span>為何不用傳統風切公式（Wind Shear Law，如指數律 <code>V90 = V3 × (90/3)^α</code>）推算高空風速，而選擇用「AI 輔助提供月均風速」？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「這是一個很好的方法論問題！海面大氣邊界層的風切指數 α 並不是一個固定常數，它會隨海面水溫與氣溫差（大氣穩定度）以及海浪粗糙度劇烈變化——例如夏季對流旺盛時 α 較小，冬季冷空氣南下時風切較大。如果直接套用單一固定 α 值的指數律，可能會產生系統性偏差。因此我們嘗試引入整合了氣象再分析資料背景的 AI 輔助推估月均風速作為對照情境，並已在未來展望中明確規劃：一旦取得實測光達（LiDAR）資料，就會進行本地化的風切指數率定。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q2</span><span>報告提到的「AI 輔助提供的 90 公尺平均風速」，具體是透過哪一個工具或資料庫生成的？其可靠度如何評估？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「這組 90 公尺數據是我們在缺乏免費公開測風塔實測資料的限制下，透過大型語言模型結合公開海氣象背景知識所生成的月均風速參考情境。正因為我們非常清楚 AI 推估資料缺乏第一手測風塔儀器驗證，所以我們在整份報告與網頁頂部都用醒目的警示橫幅標註『學術誠信區隔』，嚴格將這組數據與 3 公尺實測成果完全分流，絕不將 AI 推估值混入正式發電量結論中。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q3</span><span>觀察圖表，9 月 3m 實測風速是全年最低（<code>4.17 m/s</code>），但 90m AI 推估風速卻突然跳升至 <code>9.00 m/s</code>，這個反常現象背後的原因是什麼？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「評審老師觀察得非常敏銳！9 月正值臺灣夏秋季風轉換期，低空海面在 9 月上半月仍受夏季弱風影響，因此 3 公尺月均風速拉低至 4.17 m/s；但高空大氣環流在 9 月下半月已開始出現東北季風南下的前兆。不過，AI 推估在 9 月給出 9.00 m/s 確實可能過度放大了季風轉換的跳升幅度，這也再次印證了我們將 90 公尺數據定位為『初步情境討論』而非正式數據的嚴謹態度。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q4</span><span>在比較 3m（<code>26,066.52 MWh</code>）與 90m（<code>39,712.71 MWh</code>）時，為什麼選擇在「尚未排除 &lt; 5 m/s 低風速時段」的條件下比較，而不是兩者都排除低風速後再比較？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「因為我們取得的 90 公尺 AI 輔助資料是『月平均風速』（12 個月的均值，且 1 至 12 月均值皆大於 5.25 m/s），並不像 3 公尺浮標資料擁有逐時風速序列可以逐筆剔除 &lt; 5 m/s 的小時。為了遵守『相同比較基準（Apples-to-Apples Comparison）』的科學原則，我們特地將 3 公尺實測資料也還原為『未排除 &lt; 5 m/s』的條件（即 <code>26,066.52 MWh</code>），再與 90 公尺進行對比，這樣才能公平呈現高度差異帶來的增幅（<strong class="hl-amber">+52.35%</strong>）。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q5</span><span>3m 是「逐時風速」計算後加總，而 90m 是「月均風速」直接代入 V³，由於數學上 E[V³] &gt; (E[V])³，用月均值算出的 <code>39,712.71 MWh</code> 其實低估了 90m 逐時風速的真實發電潛力，你們如何解釋這個特性？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「老師點出了非常核心的統計數學特性（Jensen 不等式）！因為風速波動越大，E[V³] 就會明顯大於平均風速的三次方 (E[V])³。所以用月均風速算出的 <code>39,712.71 MWh</code> 確實抹平了高空陣風的貢獻，實際上 90 公尺輪轂高度的真實逐時發電潛力還會比這個數字更高。這也進一步強化了我們的核心論點：3 公尺實測算出的 <strong class="hl-emerald">25,637 MWh</strong> 絕對是一個非常紮實且保守的保底基準。」</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Focus Block 06 -->
+    <section class="fb-section" data-block="fb-06">
+      <div class="fb-header">
+        <span class="fb-badge">Focus Block 06</span>
+        <h2 class="fb-title">結論、未來研究與應用價值</h2>
+      </div>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q1</span><span>既然商用風場開發商在選址時都會花費數億元架設光達（LiDAR）或測風塔取得 90m 實測數據，你們用 3m 公開浮標資料建立的這套評估流程，在實務上的主要應用場景是什麼？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「我們這套評估流程最大的價值在於<strong>『零成本的前期海域初篩（Pre-feasibility Screening）』與『長期趨勢交叉驗證』</strong>。開發商在投入數億元建置光達之前，可以先利用政府免費公開的浮標海氣象資料，快速判斷不同海域（如台中港、彰濱、苗栗外海）的季節性風能分布與可開發潛力；此外，當商用測風塔因故障出現資料缺漏時，公開浮標站也能作為長期基準線（Reference Station）進行資料補遺與校正。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q2</span><span>本研究計算的是「單機」發電量，若在臺中港外海規劃一座由 30～50 支 8 MW 風機組成的離岸風場，直接將單機發電量乘以機組數量會產生多少高估？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「在實際大型風場中，上游風機吸收風能後會在後方產生風速減弱、亂流增加的『尾流效應（Wake Effect）』，導致下游風機發電量下降。根據國內外離岸風場經驗，30 至 50 支風機規模的風場陣列，整體尾流損失大約在 <strong class="hl-amber">8% 至 15%</strong> 之間（視風機間距與盛行風向排列而定）。因此若直接將單機發電量乘以機組數，大約會高估一成左右，未來可導入 Jensen 尾流模型來進行風場級別的修正。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q3</span><span>身為海事資訊科技系學生，除了物理公式計算與網頁視覺化之外，未來如何結合貴系的「海事資訊、大數據分析或智慧監控」專長來延伸這個專題？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「這正是我們海事資訊科技系的優勢所在！本次專題我們已經建置了互動式網頁視覺化儀表板；下一步我們可以結合<strong>海氣象 API 自動爬蟲、機器學習短期風速預測（如 LSTM 時間序列模型）以及 SCADA 智慧監控概念</strong>，開發一套『離岸風場發電與海事維運決策支援系統』——不僅能即時預測未來 24 小時的發電量供台電調度，還能同步結合浮標波高與海流數據，自動推薦最適合維運船出海的安全氣象窗口（Weather Window）。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q4</span><span>除了換算成家庭戶數之外，若依台灣電力公司離岸風電躉購費率（FIT）或企業購電協議（CPPA）電價，這 <code>2,564 萬度電</code> 每年約可創造多少產值與減碳效益（CO₂ 減排量）？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「以經濟部能源署最新公告的電力排碳係數（每度電約 <code>0.474</code> 至 <code>0.494 kg CO₂e</code>）估算，單支 8 MW 風機一年發出的 <code>2,564 萬度電</code>，每年約可減少 <strong class="hl-emerald">1.21 萬至 1.27 萬公噸的二氧化碳排放</strong>（約等於 32 座大安森林公園一年的吸碳量）。在經濟產值方面，若以近年離岸風電企業購電（CPPA）或躉購費率約每度 <code>4.5</code> 至 <code>5.5 元</code> 估算，單機一年就能創造約 <strong class="hl-amber">1.15 億至 1.41 億元新台幣</strong>的綠電產值。」</p>
+        </div>
+      </details>
+
+      <details class="qa-card">
+        <summary class="qa-question">
+          <div class="q-left"><span class="q-num">Q5</span><span>在有限的畢業專題時間與公開資料限制下，你們認為整份研究中最值得優先修正的一個假設或方法步驟是什麼？</span></div>
+          <span class="q-arrow">▼</span>
+        </summary>
+        <div class="qa-answer">
+          <span class="ans-label">答辯回覆</span>
+          <p>「如果能有更多時間與資源，我們最優先想要修正的是<strong>『3 公尺至 90 公尺的垂直風速外推模型』</strong>。目前受限於公開資料，我們將 3 公尺實測與 90 公尺 AI 推估分開處理；若能取得哪怕是短期（例如三個月）的臺中港高空測風塔或浮動式光達實測數據，我們就能建立專屬於臺中港海域的『海氣穩定度風切轉換公式』，讓公開浮標資料能直接精準還原出 90 公尺輪轂高度的逐時風速序列，讓整套評估模型的工程實用度大幅提升。」</p>
+        </div>
+      </details>
+    </section>
+
+    <div id="emptyState" class="empty-state">
+      找不到符合該關鍵字的評委問題，請嘗試其他關鍵字（例如：<code>尾流</code>、<code>5 m/s</code>、<code>容量因數</code>、<code>90m</code>）。
+    </div>
+  </main>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const filterPills = document.getElementById('filterPills');
+    const sections = document.querySelectorAll('.fb-section');
+    const cards = document.querySelectorAll('.qa-card');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const emptyState = document.getElementById('emptyState');
+    const toggleAllBtn = document.getElementById('toggleAllBtn');
+
+    let currentBlock = 'all';
+    let allExpanded = false;
+
+    // 篩選邏輯（區塊 + 關鍵字）
+    function applyFilters() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      let totalVisible = 0;
+
+      sections.forEach(sec => {
+        const blockMatch = (currentBlock === 'all' || sec.dataset.block === currentBlock);
+        let sectionVisibleCards = 0;
+
+        sec.querySelectorAll('.qa-card').forEach(card => {
+          const text = card.textContent.toLowerCase();
+          const kwMatch = !keyword || text.includes(keyword);
+
+          if (blockMatch && kwMatch) {
+            card.style.display = '';
+            sectionVisibleCards++;
+            totalVisible++;
+            if (keyword) card.open = true; // 搜尋時自動展開匹配題目
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        sec.style.display = (blockMatch && sectionVisibleCards > 0) ? '' : 'none';
+      });
+
+      visibleCountEl.textContent = totalVisible;
+      emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+    }
+
+    // 區塊按鈕點擊
+    filterPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentBlock = btn.dataset.filter;
+      applyFilters();
+    });
+
+    // 即時搜尋
+    searchInput.addEventListener('input', applyFilters);
+
+    // 全部展開 / 收合
+    toggleAllBtn.addEventListener('click', () => {
+      allExpanded = !allExpanded;
+      cards.forEach(card => {
+        if (card.style.display !== 'none') {
+          card.open = allExpanded;
+        }
+      });
+      toggleAllBtn.textContent = allExpanded ? '全部收合' : '全部展開';
+    });
+
+    // 字體大小調整
+    let fontSize = 1.0;
+    const root = document.documentElement;
+    document.getElementById('fontUpBtn').onclick = () => {
+      fontSize = Math.min(1.45, +(fontSize + 0.08).toFixed(2));
+      root.style.setProperty('--qa-font-size', fontSize + 'rem');
+    };
+    document.getElementById('fontDownBtn').onclick = () => {
+      fontSize = Math.max(0.85, +(fontSize - 0.08).toFixed(2));
+      root.style.setProperty('--qa-font-size', fontSize + 'rem');
+    };
+  </script>
+</body>
+</html>
