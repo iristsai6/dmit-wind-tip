@@ -20,6 +20,7 @@
       --text-sub: #cbd5e1;
       --text-muted: #94a3b8;
       --script-font-size: 1.08rem;
+      --header-offset: 68px;
     }
 
     * {
@@ -37,6 +38,10 @@
       scroll-behavior: smooth;
     }
 
+    body {
+      padding-top: var(--header-offset);
+    }
+
     body::before {
       content: "";
       position: fixed;
@@ -51,15 +56,20 @@
       z-index: 0;
     }
 
-    /* 頂部控制列 */
+    /* 頂部凍結標頭列 (Fixed Header) */
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 50;
-      background-color: rgba(5, 11, 24, 0.96);
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 90;
+      background-color: rgba(5, 11, 24, 0.97);
       border-bottom: 1px solid var(--card-border);
-      backdrop-filter: blur(10px);
-      padding: 0.7rem 1.2rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+      padding: calc(0.7rem + env(safe-area-inset-top)) 1.2rem 0.7rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -215,7 +225,7 @@
       padding: 1.5rem 1.65rem;
       margin-bottom: 1.35rem;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      scroll-margin-top: 76px;
+      scroll-margin-top: calc(var(--header-offset) + 14px);
     }
 
     .card-header {
@@ -342,13 +352,11 @@
       color: #ffffff;
     }
 
-    /* ==========================================
-       評委掃碼 Pop-up Window (QR Code Modal) 樣式
-       ========================================== */
+    /* 評委掃碼 Pop-up Window (Modal) 樣式 */
     .qr-modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 120;
       background-color: rgba(2, 6, 17, 0.82);
       backdrop-filter: blur(8px);
       display: none;
@@ -491,7 +499,7 @@
 
     @media print {
       header, nav.bottom-nav, .meta-bar, .qr-modal-backdrop { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding-top: 0 !important; }
       article.script-card {
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
@@ -505,8 +513,8 @@
 </head>
 <body>
 
-  <!-- 頂部控制列 -->
-  <header>
+  <!-- 頂部凍結標頭列 -->
+  <header id="frozenHeader">
     <div class="brand-title">
       <div class="brand-icon">W</div>
       <span>五分鐘簡報講稿提詞器</span>
@@ -673,9 +681,20 @@
   </nav>
 
   <script>
+    const root = document.documentElement;
+    const frozenHeader = document.getElementById('frozenHeader');
+
+    // 0. 動態同步凍結標頭高度，防止視窗縮放或手機換行時遮住內容
+    function syncFrozenHeaderHeight() {
+      if (!frozenHeader) return;
+      const h = frozenHeader.offsetHeight;
+      root.style.setProperty('--header-offset', h + 'px');
+    }
+    syncFrozenHeaderHeight();
+    window.addEventListener('resize', syncFrozenHeaderHeight);
+
     // 1. 字體大小調整
     let fontSize = 1.08;
-    const root = document.documentElement;
     document.getElementById('fontUpBtn').onclick = () => {
       fontSize = Math.min(1.6, +(fontSize + 0.08).toFixed(2));
       root.style.setProperty('--script-font-size', fontSize + 'rem');
@@ -699,6 +718,7 @@
       const stateText = timerInterval ? '（計時中）' : '（點擊計時）';
       timerDisplay.textContent = `${prefix}${mins}:${secs}${stateText}`;
       timerDisplay.style.color = totalSeconds <= 30 ? '#fb7185' : '#fbbf24';
+      syncFrozenHeaderHeight();
     }
 
     timerDisplay.onclick = () => {
