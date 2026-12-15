@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark" style="color-scheme: dark;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>五分鐘簡報講稿提詞器｜台中港離岸風電發電效率評估</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #050b18;
+      --card-bg: #0e1c38;
+      --card-border: rgba(56, 189, 248, 0.25);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.55);
+      --emerald: #34d399;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --script-font-size: 1.08rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-deep) !important;
+      color: var(--text-main) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.75;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.08), transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 頂部控制列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(5, 11, 24, 0.96);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #04101f;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background-color: #132549;
+      color: var(--cyan);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.35rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tool-btn:hover {
+      background-color: #1b3464;
+    }
+
+    .tool-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    .timer-pill {
+      background-color: #0f1f3d;
+      border: 1px solid var(--amber-border);
+      border-radius: 999px;
+      padding: 0.32rem 0.8rem;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #fbbf24;
+      cursor: pointer;
+    }
+
+    /* 摘要資訊列 */
+    .meta-bar {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      margin: 0.9rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .meta-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      background-color: #0e1c38;
+      border: 1px solid var(--card-border);
+      color: var(--text-sub);
+      border-radius: 14px;
+      padding: 0.55rem 1rem;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .meta-badge strong {
+      color: var(--cyan);
+    }
+
+    /* 主內容區 */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.15rem 1rem calc(7rem + env(safe-area-inset-bottom));
+    }
+
+    article.script-card {
+      background: linear-gradient(160deg, #0e1c38 0%, #091326 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 1.5rem 1.65rem;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      scroll-margin-top: 76px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .sec-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .sec-title span {
+      color: var(--cyan);
+      margin-right: 0.35rem;
+    }
+
+    .time-tag {
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    /* 操作提示框 */
+    .cue-box {
+      background-color: var(--amber-bg);
+      border-left: 3px solid var(--amber);
+      border-radius: 0 10px 10px 0;
+      padding: 0.55rem 0.85rem;
+      margin: 0.75rem 0;
+      font-size: 0.86rem;
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    /* 講稿內文 */
+    .speech-body {
+      font-size: var(--script-font-size);
+      color: #f1f5f9;
+    }
+
+    .speech-body p {
+      margin-bottom: 0.85rem;
+    }
+
+    .speech-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .speech-body strong {
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .speech-body ol {
+      padding-left: 1.4rem;
+      margin: 0.65rem 0 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .speech-body li::marker {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .hl-amber {
+      color: #fbbf24 !important;
+    }
+
+    .hl-emerald {
+      color: #34d399 !important;
+    }
+
+    /* 底部快速章節導覽 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: calc(0.65rem + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: min(94vw, 860px);
+      background-color: rgba(8, 17, 36, 0.97);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.45rem 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68);
+    }
+
+    nav.bottom-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      color: var(--text-sub);
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 0.32rem 0.72rem;
+      font-size: 0.79rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    @media print {
+      header, nav.bottom-nav, .meta-bar { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      article.script-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .speech-body, .sec-title { color: #0f172a !important; }
+      .cue-box { background: #fef3c7 !important; color: #92400e !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部控制列 -->
+  <header>
+    <div class="brand-title">
+      <div class="brand-icon">W</div>
+      <span>五分鐘簡報講稿提詞器</span>
+    </div>
+    <div class="toolbar">
+      <div id="timerDisplay" class="timer-pill" title="點擊開始/暫停 5:00 倒數計時">⏱ 05:00（點擊計時）</div>
+      <button id="resetTimerBtn" class="tool-btn" type="button">重設</button>
+      <button id="autoScrollBtn" class="tool-btn" type="button">自動捲動：關</button>
+      <button id="fontDownBtn" class="tool-btn" type="button">A-</button>
+      <button id="fontUpBtn" class="tool-btn" type="button">A+</button>
+    </div>
+  </header>
+
+  <!-- 講稿規格說明 -->
+  <div class="meta-bar">
+    <div class="meta-badge">
+      <span><strong>專題題目：</strong>台中港離岸風電發電效率評估</span>
+      <span>｜</span>
+      <span><strong>預估時間：</strong>約 5 分鐘（約 1,200 字，語速 240 字/分）</span>
+      <span>｜</span>
+      <span><strong>節奏：</strong>與簡報網頁 8 大章節同步</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- 01 -->
+    <article id="sec-01" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>01｜</span>專題開場與核心總覽</div>
+        <div class="time-tag">約 45 秒</div>
+      </div>
+      <div class="cue-box">【畫面停留：第 1 頁 8 MW 風機主視覺動畫】</div>
+      <div class="speech-body">
+        <p>各位評審老師好，我們是國立高雄科技大學海事資訊科技系的專題團隊，指導教授為陳昭銘教授。今天我們報告的題目是《台中港離岸風電發電效率評估》。</p>
+        <p>近年臺灣積極推動離岸風電，但我們想探討一個核心問題：<strong>「風機的裝置容量 8 MW，並不等於它的實際發電量。」</strong>實際能發出多少電，高度取決於當地的季節風況與運轉門檻。</p>
+        <div class="cue-box">【操作提示：可輕微拖動第 1 頁的風速滑桿，展示低於 5 m/s 停機與 8 MW 額定上限】</div>
+        <p>在這套專題展示網頁中，我們以臺中港浮標觀測站 2024 至 2025 年的實測海氣象資料為基礎，建立了一套 8 MW 單機發電估算模型。在報告開始前，我們也特別在網頁頂部標註了學術誠信區隔：本專題所有的<strong>正式全年發電量成果，皆嚴格採用浮標 3 公尺實測風速計算</strong>；而後半段探討的 <strong class="hl-amber">90 公尺輪轂高度數據，則屬於 AI 輔助推估情境</strong>，兩者在數據上完全分流，避免混淆。</p>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article id="sec-02" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>02｜</span>研究背景、場域與五大目標</div>
+        <div class="time-tag">約 40 秒</div>
+      </div>
+      <div class="cue-box">【切換至：第 2 頁 研究背景與目的 / Focus Block 01】</div>
+      <div class="speech-body">
+        <p>我們的研究範圍鎖定在臺中港離岸風電區，採用距離海面約 3 公尺的臺中港浮標觀測站逐時風速資料。</p>
+        <p>臺中港海域具有非常鮮明的季節性風況差異：秋冬季受強烈東北季風影響，風速高且穩定；但到了夏季，風速明顯轉弱，常低於發電門檻。因此，本研究設定了五大目標：</p>
+        <ol>
+          <li>解析 2024 至 2025 年臺中港風速的季節與月份變化。</li>
+          <li>透過功率公式，量化 8 MW 單機的月發電量與全年發電量。</li>
+          <li>測試不同功率係數 C<sub>p</sub> 的敏感度，驗證我們採用 C<sub>p</sub> = 0.4 的合理性。</li>
+          <li>比較 3 公尺實測與 90 公尺 AI 推估風速，探討觀測高度對評估結果的影響。</li>
+          <li>建立一套「裝置容量與實際年發電量」的在地評估參考基準。</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article id="sec-03" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>03｜</span>研究方法與參數設定</div>
+        <div class="time-tag">約 45 秒</div>
+      </div>
+      <div class="cue-box">【切換至：第 3 頁 研究方法 / Focus Block 02】</div>
+      <div class="speech-body">
+        <p>在研究方法上，我們採用標準風力發電功率公式：<strong>P = C<sub>p</sub> × ½ ρ A V³</strong>。</p>
+        <div class="cue-box">【操作提示：拖動公式模擬器的風速滑桿，展示 V³ 能量放大效果】</div>
+        <p>從公式可以看到，<strong>輸出功率與風速呈「三次方」正比</strong>，這意味著風速只要稍微增加，發電量就會大幅躍升。在模型參數上，我們依據代表性 8 MW 風機規格，設定空氣密度 ρ 為 1.225 kg/m³、葉輪半徑 r 為 81 公尺（掃掠面積約 20,612 平方公尺），功率係數 C<sub>p</sub> 採用基準值 0.40。同時，我們設定了兩項關鍵運轉限制：第一，<strong>當風速低於 5 m/s 時停止發電，不列入計算</strong>；第二，單機最高輸出以 <strong>8 MW 為額定上限</strong>。</p>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article id="sec-04" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>04｜</span>臺中港風場分析與核心發電成果</div>
+        <div class="time-tag">約 1 分 15 秒</div>
+      </div>
+      <div class="cue-box">【切換至：第 4 頁 風場分析 → 第 5 頁 核心成果 / Focus Block 03】</div>
+      <div class="speech-body">
+        <p>首先看到風場實測統計，臺中港呈現極為顯著的「冬強夏弱」特徵。在 10 月到隔年 2 月的東北季風期間，月平均風速高達 9.31 至 11.85 m/s，其中 11 月的 6 級風以上比例更達到 63%；反觀 6 到 9 月的夏季，月均風速僅剩 4.17 至 5.48 m/s，8 月和 9 月的 6 級風比例甚至只有 1% 到 3%。</p>
+        <div class="cue-box">【切換至：第 5 頁 核心成果看板】</div>
+        <p>將這兩年的實測風速代入模型並排除低於 5 m/s 的時段後，得出本研究的核心成果：8 MW 離岸風機在臺中港的<strong class="hl-emerald">全年預估總發電量為 25,637.484 MWh，換算約為 2,564 萬度電</strong>。若以全臺家戶年均用電 4,152 度計算，<strong>單機一年發出的電量，約可支應 6,175 戶家庭一整年的用電需求</strong>。</p>
+        <p>在各月分布上，<strong>11 月是全年發電最高峰，單月就貢獻了 6,073.70 MWh</strong>（逐日平均超過 202 MWh），光 10 月到隔年 2 月這五個月，就貢獻了全年超過八成的發電量；而 <strong class="hl-amber">9 月則是最低谷，全月僅 121.00 MWh</strong>，這也顯示夏季用電高峰期仍需搭配其他基載電力或儲能系統進行調度。</p>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article id="sec-05" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>05｜</span>功率係數 C<sub>p</sub> 敏感度分析</div>
+        <div class="time-tag">約 35 秒</div>
+      </div>
+      <div class="cue-box">【切換至：第 6 頁 Cp 分析 / Focus Block 04】</div>
+      <div class="speech-body">
+        <p>為了確認參數設定的穩健性，我們進一步在理論常見的 C<sub>p</sub> = 0.30 到 0.50 區間進行敏感度測試。</p>
+        <div class="cue-box">【操作提示：拖動 Cp 滑桿從 0.30 拉至 0.50】</div>
+        <p>結果顯示，當 C<sub>p</sub> 從保守的 0.30 提升至理想的 0.50 時，全年發電量會從 <strong>1,923 萬度</strong>線性成長至 <strong>3,205 萬度</strong>。我們在研究中取中間值 <strong class="hl-amber">C<sub>p</sub> = 0.40</strong> 作為基準（對應 2,564 萬度），既能避免過度高估，也符合實務評估的穩健原則。</p>
+      </div>
+    </article>
+
+    <!-- 06 -->
+    <article id="sec-06" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>06｜</span>3m 實測 vs 90m AI 輔助高度比較與研究限制</div>
+        <div class="time-tag">約 55 秒</div>
+      </div>
+      <div class="cue-box">【切換至：第 7 頁 高度比較 / Focus Block 05】</div>
+      <div class="speech-body">
+        <p>接著我們思考一個關鍵限制：浮標觀測高度只有 3 公尺，但實際 8 MW 風機的輪轂高度約在 90 公尺。由於 90 公尺商用測風塔資料無法免費公開取得，我們另外引入了 <strong class="hl-amber">AI 輔助提供的 90 公尺月均風速</strong>，進行初步的高度情境比較。</p>
+        <p>在<strong>尚未排除低於 5 m/s 低風速時段</strong>的相同基礎下進行試算：3 公尺實測基準的年發電量為 <strong>26,066.52 MWh</strong>，而 90 公尺 AI 推估情境則躍升至 <strong class="hl-amber">39,712.71 MWh，大幅高出約 52.3%</strong>。這證實了高空風速因風速三次方效應，會帶來顯著更高的發電潛力；換句話說，我們前面以 3 公尺浮標算出的 2,564 萬度，其實是一個<strong>相當保守的保底基準</strong>。</p>
+        <p>但我們也必須嚴謹指出研究界線：因為 90 公尺資料屬於 AI 推估的月均值，平滑了短時波動，且尚未完成低風速停機修正，因此這組數據僅作為情境討論，並不列入正式全年發電量成果中。</p>
+      </div>
+    </article>
+
+    <!-- 07 -->
+    <article id="sec-07" class="script-card">
+      <div class="card-header">
+        <div class="sec-title"><span>07｜</span>結論與未來研究方向</div>
+        <div class="time-tag">約 30 秒</div>
+      </div>
+      <div class="cue-box">【切換至：第 8 頁 結論與未來研究 / Focus Block 06】</div>
+      <div class="speech-body">
+        <p>總結來說，本專題透過臺中港 2024 至 2025 年實測海氣象資料，成功建立了 8 MW 單機全年 <strong class="hl-emerald">25,637.484 MWh（支應 6,175 戶年用電）</strong> 的在地量化基準，並驗證了東北季風的主導地位與 3 公尺觀測高度的保守特性。</p>
+        <p>未來若能取得實際輪轂高度的測風塔或光達（LiDAR）逐時實測資料，就能建立精確的 3 公尺至 90 公尺風切轉換公式，並進一步納入不同風機機型的功率曲線與風場尾流效應，讓離岸風電的發電效益評估更加完善。</p>
+        <p>以上是我們的專題報告，歡迎各位評審老師指教，也可以掃描畫面上的 QR Code 親自體驗互動模擬器，謝謝大家！</p>
+      </div>
+    </article>
+  </main>
+
+  <!-- 底部章節快速跳轉 -->
+  <nav class="bottom-nav" aria-label="講稿章節導覽">
+    <a class="nav-link" href="#sec-01">01 開場總覽 (45s)</a>
+    <a class="nav-link" href="#sec-02">02 背景目標 (40s)</a>
+    <a class="nav-link" href="#sec-03">03 研究方法 (45s)</a>
+    <a class="nav-link" href="#sec-04">04 風場與成果 (75s)</a>
+    <a class="nav-link" href="#sec-05">05 Cp 敏感度 (35s)</a>
+    <a class="nav-link" href="#sec-06">06 3m vs 90m (55s)</a>
+    <a class="nav-link" href="#sec-07">07 結論未來 (30s)</a>
+  </nav>
+
+  <script>
+    // 1. 字體大小調整
+    let fontSize = 1.08;
+    const root = document.documentElement;
+    document.getElementById('fontUpBtn').onclick = () => {
+      fontSize = Math.min(1.6, +(fontSize + 0.08).toFixed(2));
+      root.style.setProperty('--script-font-size', fontSize + 'rem');
+    };
+    document.getElementById('fontDownBtn').onclick = () => {
+      fontSize = Math.max(0.88, +(fontSize - 0.08).toFixed(2));
+      root.style.setProperty('--script-font-size', fontSize + 'rem');
+    };
+
+    // 2. 五分鐘倒數計時器
+    let totalSeconds = 300;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById('timerDisplay');
+    const resetTimerBtn = document.getElementById('resetTimerBtn');
+
+    function renderTimer() {
+      const abs = Math.abs(totalSeconds);
+      const mins = String(Math.floor(abs / 60)).padStart(2, '0');
+      const secs = String(abs % 60).padStart(2, '0');
+      const prefix = totalSeconds < 0 ? '超時 -' : '⏱ ';
+      const stateText = timerInterval ? '（計時中）' : '（點擊計時）';
+      timerDisplay.textContent = `${prefix}${mins}:${secs}${stateText}`;
+      timerDisplay.style.color = totalSeconds <= 30 ? '#fb7185' : '#fbbf24';
+    }
+
+    timerDisplay.onclick = () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      } else {
+        timerInterval = setInterval(() => {
+          totalSeconds -= 1;
+          renderTimer();
+        }, 1000);
+      }
+      renderTimer();
+    };
+
+    resetTimerBtn.onclick = () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      totalSeconds = 300;
+      renderTimer();
+    };
+
+    // 3. 提詞機自動捲動
+    let autoScrollInterval = null;
+    const autoScrollBtn = document.getElementById('autoScrollBtn');
+
+    autoScrollBtn.onclick = () => {
+      if (autoScrollInterval) {
+        clearInterval(autoScrollInterval);
+        autoScrollInterval = null;
+        autoScrollBtn.textContent = '自動捲動：關';
+        autoScrollBtn.classList.remove('active');
+      } else {
+        autoScrollBtn.textContent = '自動捲動：開';
+        autoScrollBtn.classList.add('active');
+        autoScrollInterval = setInterval(() => {
+          window.scrollBy({ top: 1, behavior: 'auto' });
+        }, 42);
+      }
+    };
+  </script>
+</body>
+</html>
